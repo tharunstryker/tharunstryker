@@ -194,7 +194,7 @@ def fetch_repo_languages():
         return None
     out = {}
     for r in repos:
-                if r.get("fork") or r.get("name", "").lower() in (USER.lower(), USER.lower() + "-old"):
+        if r.get("fork") or r.get("name", "").lower() in (USER.lower(), USER.lower() + "-old"):   # forks are not mine; the profile repo is just this page
             continue
         langs = gh(r["languages_url"])
         if isinstance(langs, dict) and langs:
