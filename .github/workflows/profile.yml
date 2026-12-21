@@ -73,6 +73,8 @@ jobs:
           ASSET_SHA: ${{ steps.publish_assets.outputs.asset_sha }}
         run: |
           set -e
+          git fetch -q origin main
+          git reset -q --hard origin/main
           python scripts/refresh_readme.py
           if git diff --quiet README.md; then
             echo "README already current"
