@@ -1,0 +1,92 @@
+name: Profile monitor
+
+on:
+  schedule:
+    - cron: "37 1 * * *" # 07:07 IST (odd minute: GitHub is busiest at :00 and :30)
+    - cron: "37 13 * * *" # 19:07 IST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/**
+      - assets/clips/**
+      - assets/dancers/**
+      - README.md
+      - .github/workflows/profile.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-monitor
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Pillow shrinks and loops the dancer GIFs. If this step failed, the panels would still render without them.
+      - name: Install Pillow
+        run: pip install --quiet pillow
+
+      # The last good scan lives on the `assets` branch. Restore it so the page
+      # can say "stale" instead of going blank if GitHub's API fails today.
+      - name: Restore last scan
+        run: |
+          mkdir -p dist
+          git fetch --depth=1 origin assets 2>/dev/null && git show FETCH_HEAD:state.json > dist/state.json 2>/dev/null || true
+
+      - name: Scan history and render panels
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: reuses the old METRICS_TOKEN so private contributions count.
+          # If it is missing or expired, the script falls back to GITHUB_TOKEN.
+          GH_TOKEN_PRIMARY: ${{ secrets.METRICS_TOKEN }}
+          GITHUB_USERNAME: tharunstryker
+        run: python scripts/build_profile.py
+
+      - name: Publish to the assets branch
+        id: publish_assets
+        run: |
+          set -e
+          cd dist
+          git init -q -b assets
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "scan $(date -u +%F)"
+          asset_sha="$(git rev-parse HEAD)"
+          echo "asset_sha=$asset_sha" >> "$GITHUB_OUTPUT"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push -q --force origin assets
+
+      # Use the stable assets branch path with a changing query parameter to bust GitHub's image cache.
+      # This avoids URLs tied to commits that the force-push above makes unreachable.
+      - name: Point README images at the new assets scan
+        env:
+          ASSET_SHA: ${{ steps.publish_assets.outputs.asset_sha }}
+        run: |
+          set -e
+          python scripts/refresh_readme.py
+          if git diff --quiet README.md; then
+            echo "README already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -q -m "chore: refresh image links [skip ci]"
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "could not push the README refresh" >&2
+          exit 1
