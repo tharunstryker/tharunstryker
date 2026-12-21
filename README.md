@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/tharunstryker/tharunstryker/blob/480859e34220ed38e7cbb9b6278e27e16e175a2f/header.svg?raw=true" alt="tharunstryker. I build drift detectors for machine learning. This page runs one on me. Duffy, animated, reacts to the current status." width="100%">
+  <img src="https://github.com/tharunstryker/tharunstryker/blob/assets/header.svg?raw=true&v=4c1db36611ddeefede96ddc53f1306669d7db042" alt="tharunstryker. I build drift detectors for machine learning. This page runs one on me. Duffy, animated, reacts to the current status." width="100%">
 </p>
 
 <p align="center">
@@ -19,11 +19,11 @@
 The girl is **Duffy**, and she reads the result. Green means nothing moved and she's relaxed. Yellow means something is drifting and she's pointing at the screen. Red means a regime change and she's panicking. Each colour has two reactions, and they swap every day. The little dancers on the panels rotate daily too.
 
 <p align="center">
-  <img src="https://github.com/tharunstryker/tharunstryker/blob/480859e34220ed38e7cbb9b6278e27e16e175a2f/drift-clock.svg?raw=true" alt="Radial chart of the hours I commit, before versus the last 90 days, with the PSI score." width="100%">
+  <img src="https://github.com/tharunstryker/tharunstryker/blob/assets/drift-clock.svg?raw=true&v=4c1db36611ddeefede96ddc53f1306669d7db042" alt="Radial chart of the hours I commit, before versus the last 90 days, with the PSI score." width="100%">
 </p>
 
 <p align="center">
-  <img src="https://github.com/tharunstryker/tharunstryker/blob/480859e34220ed38e7cbb9b6278e27e16e175a2f/language-chart.svg?raw=true" alt="Languages in all my repos versus the languages of my last 90 days of commits, with a PSI score." width="100%">
+  <img src="https://github.com/tharunstryker/tharunstryker/blob/assets/language-chart.svg?raw=true&v=4c1db36611ddeefede96ddc53f1306669d7db042" alt="Languages in all my repos versus the languages of my last 90 days of commits, with a PSI score." width="100%">
 </p>
 
 <details>
@@ -32,7 +32,7 @@ The girl is **Duffy**, and she reads the result. Green means nothing moved and s
 <br>
 
 <p align="center">
-  <img src="https://github.com/tharunstryker/tharunstryker/blob/480859e34220ed38e7cbb9b6278e27e16e175a2f/control-chart.svg?raw=true" alt="Control chart of daily contributions with the mean and an upper limit." width="100%">
+  <img src="https://github.com/tharunstryker/tharunstryker/blob/assets/control-chart.svg?raw=true&v=4c1db36611ddeefede96ddc53f1306669d7db042" alt="Control chart of daily contributions with the mean and an upper limit." width="100%">
 </p>
 
 </details>
@@ -43,7 +43,7 @@ The girl is **Duffy**, and she reads the result. Green means nothing moved and s
 <br>
 
 <p align="center">
-  <img src="https://github.com/tharunstryker/tharunstryker/blob/480859e34220ed38e7cbb9b6278e27e16e175a2f/heatmap.svg?raw=true" alt="Heatmap of weekday against hour showing where my recent commits grew or shrank compared with before." width="100%">
+  <img src="https://github.com/tharunstryker/tharunstryker/blob/assets/heatmap.svg?raw=true&v=4c1db36611ddeefede96ddc53f1306669d7db042" alt="Heatmap of weekday against hour showing where my recent commits grew or shrank compared with before." width="100%">
 </p>
 </details>
 
@@ -70,8 +70,8 @@ The girl is **Duffy**, and she reads the result. Green means nothing moved and s
 
 <br>
 
-<a href="https://github.com/tharunstryker/psiwatch"><img src="https://github.com/tharunstryker/tharunstryker/blob/480859e34220ed38e7cbb9b6278e27e16e175a2f/card-psiwatch.svg?raw=true" alt="psiwatch: zero-dependency drift detection for ML. pip install psiwatch." width="100%"></a>
+<a href="https://github.com/tharunstryker/psiwatch"><img src="https://github.com/tharunstryker/tharunstryker/blob/assets/card-psiwatch.svg?raw=true&v=4c1db36611ddeefede96ddc53f1306669d7db042" alt="psiwatch: zero-dependency drift detection for ML. pip install psiwatch." width="100%"></a>
 
-<a href="https://naeris.vercel.app"><img src="https://github.com/tharunstryker/tharunstryker/blob/480859e34220ed38e7cbb9b6278e27e16e175a2f/card-naeris.svg?raw=true" alt="naeris: AI products." width="100%"></a>
+<a href="https://naeris.vercel.app"><img src="https://github.com/tharunstryker/tharunstryker/blob/assets/card-naeris.svg?raw=true&v=4c1db36611ddeefede96ddc53f1306669d7db042" alt="naeris: AI products." width="100%"></a>
 
-<img src="https://github.com/tharunstryker/tharunstryker/blob/480859e34220ed38e7cbb9b6278e27e16e175a2f/card-lab.svg?raw=true" alt="In the lab: not announced yet." width="100%">
+<img src="https://github.com/tharunstryker/tharunstryker/blob/assets/card-lab.svg?raw=true&v=4c1db36611ddeefede96ddc53f1306669d7db042" alt="In the lab: not announced yet." width="100%">
