@@ -23,6 +23,7 @@ from html import escape
 
 USER = os.getenv("GITHUB_USERNAME", "tharunstryker")
 TOKENS = [t for t in (os.getenv("GH_TOKEN_PRIMARY", ""), os.getenv("GITHUB_TOKEN", "")) if t]
+FEATURED = "lora-img2img-kit"
 IST = timezone(timedelta(hours=5, minutes=30))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.getenv("OUT_DIR", os.path.join(ROOT, "dist"))   # published to the `assets` branch, never committed to main
@@ -174,6 +175,9 @@ def alias(name):
     return hmac.new(key, name.encode(), hashlib.sha256).hexdigest()[:16]
 
 
+PUBLIC = []   # filled by fetch_repo_languages: public, non-fork repos only
+
+
 def fetch_repo_languages():
     """{repo full name: {language: bytes}} for my own, non-fork repos. None if the repo list can't be read."""
     repos = []
@@ -193,6 +197,12 @@ def fetch_repo_languages():
     if not repos:
         return None
     out = {}
+    PUBLIC.clear()
+    for r in repos:
+        if (not r.get("private") and not r.get("fork") and not r.get("archived")
+                and r.get("name", "").lower() not in (USER.lower(), USER.lower() + "-old")):
+            PUBLIC.append({"name": r["name"], "lang": r.get("language") or "", "desc": r.get("description") or "",
+                           "pushed": r.get("pushed_at") or ""})   # public repos only: this goes on the page
     for r in repos:
         if r.get("fork") or r.get("name", "").lower() in (USER.lower(), USER.lower() + "-old"):   # forks are not mine; the profile repo is just this page
             continue
@@ -919,20 +929,30 @@ def card_svg(kind, p, stale=False, dancer=None):
             s += txt(x, 100 + d + i * 28, f, 19, MUTED, "end")
         if not facts:
             s += txt(x, 100 + d, "pypi.org/project/psiwatch", 19, MUTED, "end")
-    elif kind == "naeris":
+    elif kind == "naeris":      # featured repo card (file name kept so the README refresh keeps working)
+        name = p.get("name", "lora-img2img-kit")
         s += f'<rect x="1" y="1" width="12" height="{h-2}" fill="{BLUE}" clip-path="url(#cp)"/>'
-        s += txt(48, 66 + d, "naeris", 42, INK, weight=700, cls="s")
-        s += txt(48, 102 + d, "AI products.", 21, MUTED, cls="s")
-        s += txt(48, 144 + d, "naeris.vercel.app", 23, BLUE, weight=700)
-        s += txt(w - 40, 66 + d, "visit >", 26, BLUE, "end", 700)
+        s += txt(48, 66 + d, name, 42, INK, weight=700, cls="s")
+        s += txt(48, 102 + d, (p.get("desc") or "Open-source repo.")[:34], 21, MUTED, cls="s")
+        s += txt(48, 144 + d, f"{USER}/{name}"[:32], 23, BLUE, weight=700)
+        s += txt(w - 40, 66 + d, "view repo >", 26, BLUE, "end", 700)
         s += dancer_tag(dancer, 462, 14, 196)
-    else:
+    else:                       # lab card: my other public repos
+        repos = p.get("repos") or []
         s += f'<rect x="1" y="1" width="12" height="{h-2}" fill="{LINE}" clip-path="url(#cp)"/>'
-        s += txt(48, 66, "in the lab", 42, FAINT, weight=700, cls="s")
-        s += f'<rect x="48" y="88" width="330" height="22" rx="5" fill="{LINE}"/>'
-        s += f'<rect x="48" y="122" width="210" height="22" rx="5" fill="{LINE}"/>'
-        s += txt(w - 40, 66, "not announced", 22, FAINT, "end")
-        s += txt(w - 40, 144, "details after launch", 19, FAINT, "end")
+        s += txt(48, 66, "in the lab", 42, INK if repos else FAINT, weight=700, cls="s")
+        if not repos:
+            s += f'<rect x="48" y="88" width="330" height="22" rx="5" fill="{LINE}"/>'
+            s += f'<rect x="48" y="122" width="210" height="22" rx="5" fill="{LINE}"/>'
+            s += txt(w - 40, 66, "not announced", 22, FAINT, "end")
+        else:
+            s += txt(w - 40, 66, f"{p.get('total', len(repos))} more public repos", 22, MUTED, "end")
+            for i, r in enumerate(repos[:4]):
+                cx = 48 + (i % 2) * 470
+                cy = 112 + (i // 2) * 34
+                s += txt(cx, cy, r["name"][:22], 22, INK, weight=700)
+                if r.get("lang"):
+                    s += txt(cx + 430, cy, r["lang"][:12], 17, MUTED, "end")
     return s + "</svg>"
 
 
@@ -1046,8 +1066,15 @@ def main():
           f"drop={slot_name(heat['drop'][1], heat['drop'][2])}"))
     write("heatmap.svg", heat_svg(heat, stale, dancer_for(4, now, 110)))
     write("card-psiwatch.svg", card_svg("psiwatch", old, dancer=dancer_for(1, now, 196)))
-    write("card-naeris.svg", card_svg("naeris", {}, dancer=dancer_for(0, now, 196)))
-    write("card-lab.svg", card_svg("lab", {}))
+    pub = list(PUBLIC) or list(state.get("public_repos") or [])
+    if PUBLIC:
+        state["public_repos"] = pub
+        json.dump(state, open(STATE, "w", encoding="utf-8"), indent=1)
+    feat = next((r for r in pub if r["name"].lower() == FEATURED), {})
+    others = sorted((r for r in pub if r["name"].lower() not in (FEATURED, "psiwatch")), key=lambda r: r["pushed"], reverse=True)
+    write("card-naeris.svg", card_svg("naeris", {"name": feat.get("name", "lora-img2img-kit"), "desc": feat.get("desc", "")},
+                                     dancer=dancer_for(0, now, 196)))
+    write("card-lab.svg", card_svg("lab", {"repos": others[:4], "total": len(others)}))
     print(f"ok  psi={data['psi']}  recent={data['n_recent']}  base={data['n_base']}  stale={stale}  clip={clip}")
 
 
