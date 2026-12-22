@@ -497,12 +497,21 @@ def _render_dancer(path, S):
         durs = [durs[x] + durs[x + 1] if x + 1 < len(durs) else durs[x] for x in range(0, len(durs), 2)]
 
 
+def mixed(files, now):
+    """Shuffled dancers; each scan jumps 5 ahead, so new ones show up and all get a turn."""
+    import random
+    n = run_index(now)
+    order = random.Random(n // len(files)).sample(files, len(files))   # reshuffled every len(files) scans
+    start = (n * 5) % len(files)
+    return order[start:] + order[:start]
+
+
 def dancer_for(slot, now, size):
     """Base64 GIF for a slot. Slots get different dancers, rotating by date."""
     files = list_dancers()
     if not files or Image is None:
         return None
-    path = files[(run_index(now) + slot) % len(files)]
+    path = mixed(files, now)[slot % len(files)]
     key = (path, size)
     if key not in _dancer_cache:
         try:
@@ -515,7 +524,7 @@ def dancer_for(slot, now, size):
 
 def dancer_names(now):
     files = list_dancers()
-    return [os.path.basename(files[(run_index(now) + k) % len(files)]) for k in range(5)] if files else []
+    return [os.path.basename(f) for f in mixed(files, now)[:5]]
 
 
 def dancer_tag(b64, x, y, size):
