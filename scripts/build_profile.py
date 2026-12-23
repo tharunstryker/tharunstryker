@@ -404,7 +404,7 @@ def _rgb(hexcol):
 def list_dancers():
     if not os.path.isdir(DANCERS):
         return []
-    return sorted(os.path.join(DANCERS, f) for f in os.listdir(DANCERS) if f.lower().endswith(".gif"))
+    return sorted(os.path.join(DANCERS, f) for f in os.listdir(DANCERS) if f.lower().endswith((".gif", ".webp")))
 
 
 def _best_loop(thumbs, lo=18, hi=34):
@@ -424,6 +424,18 @@ def _best_loop(thumbs, lo=18, hi=34):
             if best is None or score < best[0]:
                 best = (score, i, L)
     return best[1], best[2]
+
+
+def _is_bust(frames):
+    """True when the figure is cut off by the bottom of the frame (waist-up or zoomed-out shots).
+    A full-body figure touches the bottom with two feet (under 0.12 of its height wide); a cut torso or skirt
+    is far wider (0.40 or more), so 0.25 separates them cleanly."""
+    bw, bh = frames[0].size
+    vals = []
+    for f in frames[:: max(1, len(frames) // 5)]:
+        row = f.getchannel("A").crop((0, bh - 3, bw, bh - 1)).point(lambda v: 255 if v > 24 else 0)
+        vals.append(ImageStat.Stat(row).mean[0] / 255 * bw / bh)
+    return sorted(vals)[len(vals) // 2] > 0.25
 
 
 def _render_dancer(path, S):
@@ -448,9 +460,7 @@ def _render_dancer(path, S):
     if box:
         frames = [f.crop(box) for f in frames]
     bw, bh = frames[0].size
-    # waist-up shot: the figure runs off the bottom of the frame, so the bottom row is mostly solid
-    edge = frames[0].getchannel("A").crop((0, bh - 3, bw, bh - 1)).point(lambda a: 255 if a > 24 else 0)
-    bust = ImageStat.Stat(edge).mean[0] / 255 > 0.45
+    bust = _is_bust(frames)
     k = S * 0.95 / max(bw, bh)
     nw, nh = max(1, round(bw * k)), max(1, round(bh * k))
     SS = 4
